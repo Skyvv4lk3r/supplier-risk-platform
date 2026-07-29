@@ -96,3 +96,159 @@ main {
         padding: 1.5rem !important;
     }
 }
+
+.dashboard-eyebrow {
+    color: var(--supplyguard-blue);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+}
+
+.dashboard-reporting-note {
+    min-width: 220px;
+    padding: 0.9rem 1.1rem;
+    border: 1px solid #e3e8f0;
+    border-radius: 0.85rem;
+    background-color: #ffffff;
+}
+
+.metric-card {
+    border-top: 4px solid var(--supplyguard-blue) !important;
+}
+
+.metric-card-danger {
+    border-top-color: #dc3545 !important;
+}
+
+.metric-card-warning {
+    border-top-color: #f0ad4e !important;
+}
+
+.metric-card-success {
+    border-top-color: #198754 !important;
+}
+
+.metric-label {
+    min-height: 2.4rem;
+    color: #6b7280;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.metric-value {
+    margin-top: 0.5rem;
+    color: var(--supplyguard-navy);
+    font-size: clamp(1.7rem, 3vw, 2.3rem);
+    font-weight: 750;
+    line-height: 1;
+}
+
+.metric-caption {
+    margin-top: 0.75rem;
+    color: #7b8494;
+    font-size: 0.78rem;
+}
+
+.dashboard-panel {
+    overflow: hidden;
+}
+
+.dashboard-panel-header {
+    display: flex;
+    min-height: 74px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid #e8edf4;
+    background-color: #ffffff;
+}
+
+.dashboard-table thead th {
+    padding: 0.8rem 1rem;
+    border-bottom: 1px solid #e8edf4;
+    background-color: #f8fafc;
+    color: #697386;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.dashboard-table tbody td {
+    padding: 0.9rem 1rem;
+    border-color: #edf0f4;
+    font-size: 0.9rem;
+}
+
+.dashboard-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.risk-badge,
+.priority-critical,
+.priority-high,
+.priority-normal,
+.priority-low {
+    padding: 0.45rem 0.65rem;
+    font-weight: 650;
+}
+
+.risk-low {
+    color: #146c43;
+    background-color: #d1e7dd;
+}
+
+.risk-medium {
+    color: #8a5400;
+    background-color: #fff3cd;
+}
+
+.risk-high {
+    color: #b02a37;
+    background-color: #f8d7da;
+}
+
+.priority-critical {
+    color: #ffffff;
+    background-color: #b02a37;
+}
+
+.priority-high {
+    color: #8a5400;
+    background-color: #fff3cd;
+}
+
+.priority-normal {
+    color: #2456a6;
+    background-color: #e7effc;
+}
+
+.priority-low {
+    color: #495057;
+    background-color: #e9ecef;
+}
+
+.delay-days {
+    color: #b02a37;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.chart-container {
+    position: relative;
+    min-height: 330px;
+    padding: 1.25rem;
+}
+
+.chart-container canvas {
+    width: 100% !important;
+    height: 290px !important;
+}
+
+.empty-state {
+    padding: 3rem 1.25rem;
+    color: #7b8494;
+    text-align: center;
+}

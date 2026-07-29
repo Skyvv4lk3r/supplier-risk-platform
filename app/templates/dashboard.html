@@ -4,39 +4,71 @@
 Dashboard | SupplyGuard AI
 {% endblock %}
 
+{% macro risk_badge(category) %}
+    {% if category == "High Risk" %}
+        <span class="badge risk-badge risk-high">
+            High Risk
+        </span>
+    {% elif category == "Medium Risk" %}
+        <span class="badge risk-badge risk-medium">
+            Medium Risk
+        </span>
+    {% else %}
+        <span class="badge risk-badge risk-low">
+            Low Risk
+        </span>
+    {% endif %}
+{% endmacro %}
+
+{% macro priority_badge(priority) %}
+    {% if priority == "Critical" %}
+        <span class="badge priority-critical">
+            Critical
+        </span>
+    {% elif priority == "High" %}
+        <span class="badge priority-high">
+            High
+        </span>
+    {% elif priority == "Normal" %}
+        <span class="badge priority-normal">
+            Normal
+        </span>
+    {% else %}
+        <span class="badge priority-low">
+            Low
+        </span>
+    {% endif %}
+{% endmacro %}
+
 {% block content %}
 <section class="mb-4">
-    <div class="dashboard-hero p-4 p-lg-5 rounded-4 shadow-sm">
-        <div class="row align-items-center">
-            <div class="col-lg-8">
-                <span class="hero-label">
-                    SUPPLIER INTELLIGENCE PLATFORM
-                </span>
+    <div
+        class="d-flex flex-column flex-lg-row
+               justify-content-between align-items-lg-end gap-3"
+    >
+        <div>
+            <p class="dashboard-eyebrow mb-2">
+                SUPPLY-CHAIN CONTROL CENTER
+            </p>
 
-                <h1 class="display-6 fw-bold mt-2 mb-3">
-                    Intelligent supplier-risk and delivery prediction
-                </h1>
+            <h1 class="h2 fw-bold mb-2">
+                Supplier Risk Dashboard
+            </h1>
 
-                <p class="lead mb-0">
-                    Monitor supplier reliability, analyse purchase-order
-                    performance and identify delivery risks before they
-                    disrupt manufacturing operations.
-                </p>
+            <p class="text-muted mb-0">
+                Monitor supplier reliability, delivery outcomes
+                and procurement exposure across synthetic
+                purchase-order history.
+            </p>
+        </div>
+
+        <div class="dashboard-reporting-note">
+            <div class="small text-muted">
+                Reporting dataset
             </div>
 
-            <div class="col-lg-4 mt-4 mt-lg-0">
-                <div class="hero-status-card">
-                    <div class="small text-uppercase opacity-75 mb-2">
-                        Application status
-                    </div>
-
-                    <div class="d-flex align-items-center gap-2">
-                        <span class="status-indicator"></span>
-                        <span class="fw-semibold">
-                            Hour 1 foundation running
-                        </span>
-                    </div>
-                </div>
+            <div class="fw-semibold">
+                18 months of synthetic history
             </div>
         </div>
     </div>
@@ -46,96 +78,401 @@ Dashboard | SupplyGuard AI
     class="alert alert-warning border-0 shadow-sm"
     role="alert"
 >
-    <div class="fw-semibold mb-1">
-        Synthetic data disclaimer
-    </div>
-
-    <div>
-        {{ synthetic_data_notice }}
-        It is not based on actual Texas Instruments or other enterprise data.
-    </div>
+    <strong>Synthetic data:</strong>
+    {{ synthetic_data_notice }}
+    It is not based on actual Texas Instruments data.
 </div>
 
-<section class="row g-4 mt-1">
-    <div class="col-md-6 col-xl-4">
-        <div class="card dashboard-card h-100 border-0 shadow-sm">
-            <div class="card-body p-4">
-                <div class="feature-icon mb-3">
-                    01
+{% if dashboard_error %}
+    <div
+        class="alert alert-danger"
+        role="alert"
+    >
+        {{ dashboard_error }}
+    </div>
+{% endif %}
+
+<section class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-2">
+        <article class="card metric-card h-100 border-0 shadow-sm">
+            <div class="card-body">
+                <div class="metric-label">
+                    Total suppliers
                 </div>
 
-                <h2 class="h5 fw-bold">
-                    Supplier analytics
-                </h2>
-
-                <p class="text-muted mb-0">
-                    Supplier reliability metrics, risk categories and
-                    performance trends will appear here after database seeding.
-                </p>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-md-6 col-xl-4">
-        <div class="card dashboard-card h-100 border-0 shadow-sm">
-            <div class="card-body p-4">
-                <div class="feature-icon mb-3">
-                    02
+                <div class="metric-value">
+                    {{ summary.total_suppliers }}
                 </div>
 
-                <h2 class="h5 fw-bold">
-                    Delivery prediction
-                </h2>
-
-                <p class="text-muted mb-0">
-                    A machine-learning workflow will estimate the probability
-                    that a new purchase order will be delayed.
-                </p>
+                <div class="metric-caption">
+                    Active supplier records
+                </div>
             </div>
-        </div>
+        </article>
     </div>
 
-    <div class="col-md-6 col-xl-4">
-        <div class="card dashboard-card h-100 border-0 shadow-sm">
-            <div class="card-body p-4">
-                <div class="feature-icon mb-3">
-                    03
+    <div class="col-sm-6 col-xl-2">
+        <article class="card metric-card h-100 border-0 shadow-sm">
+            <div class="card-body">
+                <div class="metric-label">
+                    Purchase orders
                 </div>
 
-                <h2 class="h5 fw-bold">
-                    Procurement decisions
-                </h2>
+                <div class="metric-value">
+                    {{ "{:,}".format(
+                        summary.total_purchase_orders
+                    ) }}
+                </div>
 
-                <p class="text-muted mb-0">
-                    Business-readable risk reasons and procurement
-                    recommendations will support order-planning decisions.
-                </p>
+                <div class="metric-caption">
+                    Historical order records
+                </div>
             </div>
-        </div>
+        </article>
     </div>
-</section>
 
-<section class="card border-0 shadow-sm mt-4">
-    <div class="card-body p-4">
-        <div
-            class="d-flex flex-column flex-md-row
-                   justify-content-between align-items-md-center gap-3"
+    <div class="col-sm-6 col-xl-2">
+        <article
+            class="card metric-card metric-card-danger
+                   h-100 border-0 shadow-sm"
         >
-            <div>
-                <h2 class="h5 fw-bold mb-1">
-                    Hour 1 implementation status
-                </h2>
+            <div class="card-body">
+                <div class="metric-label">
+                    High-risk suppliers
+                </div>
 
-                <p class="text-muted mb-0">
-                    Flask application factory, configuration, SQLAlchemy
-                    extension and shared Bootstrap layout are configured.
-                </p>
+                <div class="metric-value">
+                    {{ summary.high_risk_suppliers }}
+                </div>
+
+                <div class="metric-caption">
+                    Historical score of 60+
+                </div>
             </div>
+        </article>
+    </div>
 
-            <span class="badge text-bg-success px-3 py-2">
-                Foundation ready
-            </span>
-        </div>
+    <div class="col-sm-6 col-xl-2">
+        <article
+            class="card metric-card metric-card-warning
+                   h-100 border-0 shadow-sm"
+        >
+            <div class="card-body">
+                <div class="metric-label">
+                    Delayed orders
+                </div>
+
+                <div class="metric-value">
+                    {{ summary.delayed_purchase_orders }}
+                </div>
+
+                <div class="metric-caption">
+                    Actual completed outcomes
+                </div>
+            </div>
+        </article>
+    </div>
+
+    <div class="col-sm-6 col-xl-2">
+        <article
+            class="card metric-card metric-card-success
+                   h-100 border-0 shadow-sm"
+        >
+            <div class="card-body">
+                <div class="metric-label">
+                    On-time rate
+                </div>
+
+                <div class="metric-value">
+                    {{ "%.2f"|format(
+                        summary.on_time_delivery_rate
+                    ) }}%
+                </div>
+
+                <div class="metric-caption">
+                    Completed orders only
+                </div>
+            </div>
+        </article>
+    </div>
+
+    <div class="col-sm-6 col-xl-2">
+        <article class="card metric-card h-100 border-0 shadow-sm">
+            <div class="card-body">
+                <div class="metric-label">
+                    Average risk score
+                </div>
+
+                <div class="metric-value">
+                    {{ "%.2f"|format(
+                        summary.average_supplier_risk_score
+                    ) }}
+                </div>
+
+                <div class="metric-caption">
+                    Historical supplier risk
+                </div>
+            </div>
+        </article>
     </div>
 </section>
+
+<section class="row g-4 mb-4">
+    <div class="col-xl-6">
+        <article class="card dashboard-panel h-100 border-0 shadow-sm">
+            <div class="card-header dashboard-panel-header">
+                <div>
+                    <h2 class="h5 fw-bold mb-1">
+                        Highest-risk suppliers
+                    </h2>
+
+                    <p class="small text-muted mb-0">
+                        Ranked using historical delay, quality,
+                        cancellation and lead-time variability.
+                    </p>
+                </div>
+            </div>
+
+            <div class="card-body p-0">
+                {% if top_risk_suppliers %}
+                    <div class="table-responsive">
+                        <table
+                            class="table dashboard-table
+                                   align-middle mb-0"
+                        >
+                            <thead>
+                                <tr>
+                                    <th>Supplier</th>
+                                    <th>Region</th>
+                                    <th>Score</th>
+                                    <th>Category</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {% for supplier in top_risk_suppliers %}
+                                    <tr>
+                                        <td>
+                                            <div class="fw-semibold">
+                                                {{ supplier.name }}
+                                            </div>
+
+                                            <div class="small text-muted">
+                                                {{ supplier.supplier_code }}
+                                            </div>
+                                        </td>
+
+                                        <td>
+                                            <div>
+                                                {{ supplier.region }}
+                                            </div>
+
+                                            <div class="small text-muted">
+                                                {{ supplier.country }}
+                                            </div>
+                                        </td>
+
+                                        <td class="fw-bold">
+                                            {{ "%.2f"|format(
+                                                supplier.risk_score
+                                            ) }}
+                                        </td>
+
+                                        <td>
+                                            {{
+                                                risk_badge(
+                                                    supplier.risk_category
+                                                )
+                                            }}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="empty-state">
+                        No supplier records are available.
+                    </div>
+                {% endif %}
+            </div>
+        </article>
+    </div>
+
+    <div class="col-xl-6">
+        <article class="card dashboard-panel h-100 border-0 shadow-sm">
+            <div class="card-header dashboard-panel-header">
+                <div>
+                    <h2 class="h5 fw-bold mb-1">
+                        Recent delayed orders
+                    </h2>
+
+                    <p class="small text-muted mb-0">
+                        Latest completed orders delivered after
+                        their expected delivery date.
+                    </p>
+                </div>
+            </div>
+
+            <div class="card-body p-0">
+                {% if recent_delayed_orders %}
+                    <div class="table-responsive">
+                        <table
+                            class="table dashboard-table
+                                   align-middle mb-0"
+                        >
+                            <thead>
+                                <tr>
+                                    <th>Order</th>
+                                    <th>Supplier</th>
+                                    <th>Priority</th>
+                                    <th>Delay</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {% for order in recent_delayed_orders %}
+                                    <tr>
+                                        <td>
+                                            <div class="fw-semibold">
+                                                {{ order.order_code }}
+                                            </div>
+
+                                            <div class="small text-muted">
+                                                {{
+                                                    order.actual_delivery_date
+                                                }}
+                                            </div>
+                                        </td>
+
+                                        <td>
+                                            <div>
+                                                {{ order.supplier_name }}
+                                            </div>
+
+                                            <div class="small text-muted">
+                                                {{ order.product_category }}
+                                            </div>
+                                        </td>
+
+                                        <td>
+                                            {{
+                                                priority_badge(
+                                                    order.priority
+                                                )
+                                            }}
+                                        </td>
+
+                                        <td>
+                                            <span class="delay-days">
+                                                +{{ order.delay_days }} days
+                                            </span>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="empty-state">
+                        No delayed completed orders are available.
+                    </div>
+                {% endif %}
+            </div>
+        </article>
+    </div>
+</section>
+
+<section class="row g-4">
+    <div class="col-lg-6 col-xl-4">
+        <article class="card dashboard-panel h-100 border-0 shadow-sm">
+            <div class="card-header dashboard-panel-header">
+                <h2 class="h5 fw-bold mb-0">
+                    Supplier-risk distribution
+                </h2>
+            </div>
+
+            <div class="card-body chart-container">
+                <canvas
+                    id="riskDistributionChart"
+                    aria-label="Supplier risk distribution"
+                ></canvas>
+
+                <div
+                    id="riskDistributionEmpty"
+                    class="empty-state d-none"
+                >
+                    No supplier-risk data is available.
+                </div>
+            </div>
+        </article>
+    </div>
+
+    <div class="col-lg-6 col-xl-4">
+        <article class="card dashboard-panel h-100 border-0 shadow-sm">
+            <div class="card-header dashboard-panel-header">
+                <h2 class="h5 fw-bold mb-0">
+                    Purchase-order status
+                </h2>
+            </div>
+
+            <div class="card-body chart-container">
+                <canvas
+                    id="orderStatusChart"
+                    aria-label="Purchase order status distribution"
+                ></canvas>
+
+                <div
+                    id="orderStatusEmpty"
+                    class="empty-state d-none"
+                >
+                    No purchase-order data is available.
+                </div>
+            </div>
+        </article>
+    </div>
+
+    <div class="col-xl-4">
+        <article class="card dashboard-panel h-100 border-0 shadow-sm">
+            <div class="card-header dashboard-panel-header">
+                <div>
+                    <h2 class="h5 fw-bold mb-1">
+                        Monthly on-time trend
+                    </h2>
+
+                    <p class="small text-muted mb-0">
+                        Completed deliveries by actual delivery month
+                    </p>
+                </div>
+            </div>
+
+            <div class="card-body chart-container">
+                <canvas
+                    id="onTimeTrendChart"
+                    aria-label="Monthly on time delivery trend"
+                ></canvas>
+
+                <div
+                    id="onTimeTrendEmpty"
+                    class="empty-state d-none"
+                >
+                    No completed-delivery trend is available.
+                </div>
+            </div>
+        </article>
+    </div>
+</section>
+
+<script
+    id="dashboardChartData"
+    type="application/json"
+>
+    {{ chart_data | tojson }}
+</script>
+{% endblock %}
+
+{% block extra_scripts %}
+<script
+    src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"
+></script>
 {% endblock %}
