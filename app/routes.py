@@ -21,6 +21,10 @@ from app.services.supplier_service import (
     get_suppliers,
 )
 
+from app.services.order_service import (
+    get_order_filter_options,
+    get_orders,
+)
 
 main_blueprint = Blueprint(
     "main",
@@ -159,6 +163,136 @@ def supplier_detail(supplier_id: int):
         detail=detail,
     )
 
+@main_blueprint.get("/orders")
+def orders():
+    """
+    Display filterable purchase-order history.
+    """
+    supplier_id_value = request.args.get(
+        "supplier_id",
+        "",
+    ).strip()
+
+    supplier_id: int | None = None
+
+    if supplier_id_value:
+        try:
+            supplier_id = int(
+                supplier_id_value
+            )
+        except ValueError:
+            supplier_id = None
+
+    product_category = request.args.get(
+        "product_category",
+        "",
+    ).strip()
+
+    priority = request.args.get(
+        "priority",
+        "",
+    ).strip()
+
+    status = request.args.get(
+        "status",
+        "",
+    ).strip()
+
+    outcome = request.args.get(
+        "outcome",
+        "",
+    ).strip()
+
+    page = request.args.get(
+        "page",
+        default=1,
+        type=int,
+    )
+
+    if page is None or page < 1:
+        page = 1
+
+    order_error: str | None = None
+
+    try:
+        order_data = get_orders(
+            supplier_id=supplier_id,
+            product_category=product_category,
+            priority=priority,
+            status=status,
+            outcome=outcome,
+            page=page,
+        )
+
+        filter_options = (
+            get_order_filter_options()
+        )
+
+    except SQLAlchemyError:
+        current_app.logger.exception(
+            "Purchase-order history query failed."
+        )
+
+        order_data = {
+            "orders": [],
+            "pagination": {
+                "page": 1,
+                "per_page": 25,
+                "pages": 0,
+                "total": 0,
+                "has_prev": False,
+                "has_next": False,
+                "prev_num": None,
+                "next_num": None,
+            },
+        }
+
+        filter_options = {
+            "suppliers": [],
+            "product_categories": [],
+            "priorities": [
+                "Low",
+                "Normal",
+                "High",
+                "Critical",
+            ],
+            "statuses": [
+                "Completed",
+                "Pending",
+                "Cancelled",
+            ],
+            "outcomes": [
+                {
+                    "value": "delayed",
+                    "label": "Delayed",
+                },
+                {
+                    "value": "on_time",
+                    "label": "On time",
+                },
+                {
+                    "value": "not_completed",
+                    "label": "Pending or cancelled",
+                },
+            ],
+        }
+
+        order_error = (
+            "Purchase-order data could not be loaded."
+        )
+
+    return render_template(
+        "orders.html",
+        orders=order_data["orders"],
+        pagination=order_data["pagination"],
+        filter_options=filter_options,
+        selected_supplier_id=supplier_id_value,
+        selected_product_category=product_category,
+        selected_priority=priority,
+        selected_status=status,
+        selected_outcome=outcome,
+        order_error=order_error,
+    )
 
 @main_blueprint.app_errorhandler(404)
 def page_not_found(error):

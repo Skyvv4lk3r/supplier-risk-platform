@@ -1,0 +1,594 @@
+{% extends "base.html" %}
+
+{% block title %}
+Purchase Orders | SupplyGuard AI
+{% endblock %}
+
+{% macro priority_badge(priority) %}
+    {% if priority == "Critical" %}
+        <span class="badge priority-critical">
+            Critical
+        </span>
+    {% elif priority == "High" %}
+        <span class="badge priority-high">
+            High
+        </span>
+    {% elif priority == "Normal" %}
+        <span class="badge priority-normal">
+            Normal
+        </span>
+    {% else %}
+        <span class="badge priority-low">
+            Low
+        </span>
+    {% endif %}
+{% endmacro %}
+
+{% macro status_badge(status) %}
+    {% if status == "Completed" %}
+        <span class="badge status-completed">
+            Completed
+        </span>
+    {% elif status == "Pending" %}
+        <span class="badge status-pending">
+            Pending
+        </span>
+    {% else %}
+        <span class="badge status-cancelled">
+            Cancelled
+        </span>
+    {% endif %}
+{% endmacro %}
+
+{% macro outcome_badge(category, label) %}
+    {% if category == "delayed" %}
+        <span class="badge outcome-delayed">
+            {{ label }}
+        </span>
+    {% elif category == "on_time" %}
+        <span class="badge outcome-on-time">
+            {{ label }}
+        </span>
+    {% elif category == "pending" %}
+        <span class="badge outcome-pending">
+            {{ label }}
+        </span>
+    {% elif category == "cancelled" %}
+        <span class="badge outcome-cancelled">
+            {{ label }}
+        </span>
+    {% else %}
+        <span class="badge text-bg-secondary">
+            {{ label }}
+        </span>
+    {% endif %}
+{% endmacro %}
+
+{% block content %}
+<section class="mb-4">
+    <p class="dashboard-eyebrow mb-2">
+        ORDER OPERATIONS
+    </p>
+
+    <h1 class="h2 fw-bold mb-2">
+        Purchase-Order History
+    </h1>
+
+    <p class="text-muted mb-0">
+        Review supplier orders, delivery outcomes and operational
+        status across the synthetic procurement dataset.
+    </p>
+</section>
+
+<div
+    class="alert alert-light border shadow-sm"
+    role="alert"
+>
+    <strong>Metric distinction:</strong>
+    Status describes the current operational state, delivery outcome
+    describes the actual completed result, and predicted probability
+    represents an ML estimate when one is available.
+</div>
+
+{% if order_error %}
+    <div class="alert alert-danger">
+        {{ order_error }}
+    </div>
+{% endif %}
+
+<section class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+        <form
+            method="get"
+            action="{{ url_for('main.orders') }}"
+            class="row g-3 align-items-end"
+        >
+            <div class="col-md-6 col-xl">
+                <label
+                    for="supplier_id"
+                    class="form-label fw-semibold"
+                >
+                    Supplier
+                </label>
+
+                <select
+                    class="form-select"
+                    id="supplier_id"
+                    name="supplier_id"
+                >
+                    <option value="">
+                        All suppliers
+                    </option>
+
+                    {% for supplier in filter_options.suppliers %}
+                        <option
+                            value="{{ supplier.id }}"
+                            {% if
+                                supplier.id|string
+                                == selected_supplier_id
+                            %}
+                                selected
+                            {% endif %}
+                        >
+                            {{ supplier.name }}
+                            ({{ supplier.supplier_code }})
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-6 col-xl">
+                <label
+                    for="product_category"
+                    class="form-label fw-semibold"
+                >
+                    Product category
+                </label>
+
+                <select
+                    class="form-select"
+                    id="product_category"
+                    name="product_category"
+                >
+                    <option value="">
+                        All categories
+                    </option>
+
+                    {% for category in
+                        filter_options.product_categories %}
+                        <option
+                            value="{{ category }}"
+                            {% if
+                                category
+                                == selected_product_category
+                            %}
+                                selected
+                            {% endif %}
+                        >
+                            {{ category }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-6 col-xl">
+                <label
+                    for="priority"
+                    class="form-label fw-semibold"
+                >
+                    Priority
+                </label>
+
+                <select
+                    class="form-select"
+                    id="priority"
+                    name="priority"
+                >
+                    <option value="">
+                        All priorities
+                    </option>
+
+                    {% for priority in
+                        filter_options.priorities %}
+                        <option
+                            value="{{ priority }}"
+                            {% if
+                                priority == selected_priority
+                            %}
+                                selected
+                            {% endif %}
+                        >
+                            {{ priority }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-6 col-xl">
+                <label
+                    for="status"
+                    class="form-label fw-semibold"
+                >
+                    Status
+                </label>
+
+                <select
+                    class="form-select"
+                    id="status"
+                    name="status"
+                >
+                    <option value="">
+                        All statuses
+                    </option>
+
+                    {% for status in filter_options.statuses %}
+                        <option
+                            value="{{ status }}"
+                            {% if status == selected_status %}
+                                selected
+                            {% endif %}
+                        >
+                            {{ status }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-6 col-xl">
+                <label
+                    for="outcome"
+                    class="form-label fw-semibold"
+                >
+                    Delivery outcome
+                </label>
+
+                <select
+                    class="form-select"
+                    id="outcome"
+                    name="outcome"
+                >
+                    <option value="">
+                        All outcomes
+                    </option>
+
+                    {% for outcome in
+                        filter_options.outcomes %}
+                        <option
+                            value="{{ outcome.value }}"
+                            {% if
+                                outcome.value
+                                == selected_outcome
+                            %}
+                                selected
+                            {% endif %}
+                        >
+                            {{ outcome.label }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-6 col-xl-auto">
+                <div class="d-grid gap-2 d-sm-flex">
+                    <button
+                        type="submit"
+                        class="btn btn-primary"
+                    >
+                        Apply filters
+                    </button>
+
+                    <a
+                        href="{{ url_for('main.orders') }}"
+                        class="btn btn-outline-secondary"
+                    >
+                        Reset
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+</section>
+
+<section class="card border-0 shadow-sm">
+    <div class="card-header dashboard-panel-header">
+        <div>
+            <h2 class="h5 fw-bold mb-1">
+                Order records
+            </h2>
+
+            <p class="small text-muted mb-0">
+                {{ "{:,}".format(pagination.total) }}
+                matching order(s)
+            </p>
+        </div>
+
+        {% if pagination.pages > 0 %}
+            <div class="small text-muted">
+                Page {{ pagination.page }}
+                of {{ pagination.pages }}
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="card-body p-0">
+        {% if orders %}
+            <div class="table-responsive">
+                <table
+                    class="table dashboard-table
+                           order-history-table
+                           align-middle mb-0"
+                >
+                    <thead>
+                        <tr>
+                            <th>Order</th>
+                            <th>Supplier</th>
+                            <th>Product category</th>
+                            <th>Quantity</th>
+                            <th>Order date</th>
+                            <th>Expected delivery</th>
+                            <th>Actual delivery</th>
+                            <th>Lead time</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                            <th>Actual outcome</th>
+                            <th>Predicted delay</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for order in orders %}
+                            <tr>
+                                <td>
+                                    <div class="fw-semibold">
+                                        {{ order.order_code }}
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <a
+                                        href="{{
+                                            url_for(
+                                                'main.supplier_detail',
+                                                supplier_id=order.supplier_id
+                                            )
+                                        }}"
+                                        class="supplier-name-link"
+                                    >
+                                        {{ order.supplier_name }}
+                                    </a>
+
+                                    <div class="small text-muted">
+                                        {{ order.supplier_code }}
+                                    </div>
+                                </td>
+
+                                <td>
+                                    {{ order.product_category }}
+                                </td>
+
+                                <td>
+                                    {{
+                                        "{:,}".format(
+                                            order.order_quantity
+                                        )
+                                    }}
+                                </td>
+
+                                <td>
+                                    {{
+                                        order.order_date.strftime(
+                                            "%d %b %Y"
+                                        )
+                                    }}
+                                </td>
+
+                                <td>
+                                    {{
+                                        order.expected_delivery_date
+                                        .strftime("%d %b %Y")
+                                    }}
+
+                                    <div class="small text-muted">
+                                        {{ order.expected_lead_days }}
+                                        expected days
+                                    </div>
+                                </td>
+
+                                <td>
+                                    {% if order.actual_delivery_date %}
+                                        {{
+                                            order.actual_delivery_date
+                                            .strftime("%d %b %Y")
+                                        }}
+
+                                        <div class="small text-muted">
+                                            {{ order.actual_lead_days }}
+                                            actual days
+                                        </div>
+                                    {% else %}
+                                        <span class="text-muted">
+                                            Not available
+                                        </span>
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {% if order.actual_lead_days is not none %}
+                                        {{ order.expected_lead_days }}
+                                        /
+                                        {{ order.actual_lead_days }}
+                                        days
+                                    {% else %}
+                                        {{ order.expected_lead_days }}
+                                        / —
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {{
+                                        priority_badge(
+                                            order.priority
+                                        )
+                                    }}
+                                </td>
+
+                                <td>
+                                    {{
+                                        status_badge(
+                                            order.status
+                                        )
+                                    }}
+                                </td>
+
+                                <td>
+                                    {{
+                                        outcome_badge(
+                                            order.outcome_category,
+                                            order.delivery_outcome
+                                        )
+                                    }}
+
+                                    {% if
+                                        order.outcome_category
+                                        == "delayed"
+                                        and order.delay_days
+                                    %}
+                                        <div class="small delay-days mt-1">
+                                            +{{ order.delay_days }} days
+                                        </div>
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {% if
+                                        order.predicted_delay_probability
+                                        is not none
+                                    %}
+                                        <span class="prediction-probability">
+                                            {{
+                                                "%.2f"|format(
+                                                    order
+                                                    .predicted_delay_probability
+                                                )
+                                            }}%
+                                        </span>
+                                    {% else %}
+                                        <span class="text-muted">
+                                            Not scored
+                                        </span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% if pagination.pages > 1 %}
+                <nav
+                    class="p-3 border-top"
+                    aria-label="Purchase-order pagination"
+                >
+                    <ul class="pagination justify-content-center mb-0">
+                        <li
+                            class="page-item
+                                   {% if not pagination.has_prev %}
+                                       disabled
+                                   {% endif %}"
+                        >
+                            <a
+                                class="page-link"
+                                href="{{
+                                    url_for(
+                                        'main.orders',
+                                        page=pagination.prev_num,
+                                        supplier_id=selected_supplier_id,
+                                        product_category=
+                                            selected_product_category,
+                                        priority=selected_priority,
+                                        status=selected_status,
+                                        outcome=selected_outcome
+                                    )
+                                }}"
+                            >
+                                Previous
+                            </a>
+                        </li>
+
+                        {% set start_page = [
+                            1,
+                            pagination.page - 2
+                        ] | max %}
+
+                        {% set end_page = [
+                            pagination.pages,
+                            pagination.page + 2
+                        ] | min %}
+
+                        {% for page_number in
+                            range(start_page, end_page + 1) %}
+                            <li
+                                class="page-item
+                                       {% if
+                                           page_number
+                                           == pagination.page
+                                       %}
+                                           active
+                                       {% endif %}"
+                            >
+                                <a
+                                    class="page-link"
+                                    href="{{
+                                        url_for(
+                                            'main.orders',
+                                            page=page_number,
+                                            supplier_id=
+                                                selected_supplier_id,
+                                            product_category=
+                                                selected_product_category,
+                                            priority=selected_priority,
+                                            status=selected_status,
+                                            outcome=selected_outcome
+                                        )
+                                    }}"
+                                >
+                                    {{ page_number }}
+                                </a>
+                            </li>
+                        {% endfor %}
+
+                        <li
+                            class="page-item
+                                   {% if not pagination.has_next %}
+                                       disabled
+                                   {% endif %}"
+                        >
+                            <a
+                                class="page-link"
+                                href="{{
+                                    url_for(
+                                        'main.orders',
+                                        page=pagination.next_num,
+                                        supplier_id=selected_supplier_id,
+                                        product_category=
+                                            selected_product_category,
+                                        priority=selected_priority,
+                                        status=selected_status,
+                                        outcome=selected_outcome
+                                    )
+                                }}"
+                            >
+                                Next
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            {% endif %}
+        {% else %}
+            <div class="empty-state">
+                No purchase orders match the selected filters.
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

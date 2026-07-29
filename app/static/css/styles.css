@@ -357,3 +357,68 @@ main {
         text-align: left;
     }
 }
+
+.order-history-table {
+    min-width: 1900px;
+}
+
+.status-completed,
+.status-pending,
+.status-cancelled,
+.outcome-delayed,
+.outcome-on-time,
+.outcome-pending,
+.outcome-cancelled {
+    padding: 0.45rem 0.65rem;
+    font-weight: 650;
+}
+
+.status-completed {
+    color: #2456a6;
+    background-color: #e7effc;
+}
+
+.status-pending {
+    color: #8a5400;
+    background-color: #fff3cd;
+}
+
+.status-cancelled {
+    color: #495057;
+    background-color: #e9ecef;
+}
+
+.outcome-delayed {
+    color: #b02a37;
+    background-color: #f8d7da;
+}
+
+.outcome-on-time {
+    color: #146c43;
+    background-color: #d1e7dd;
+}
+
+.outcome-pending {
+    color: #8a5400;
+    background-color: #fff3cd;
+}
+
+.outcome-cancelled {
+    color: #495057;
+    background-color: #e9ecef;
+}
+
+.prediction-probability {
+    color: var(--supplyguard-blue);
+    font-weight: 750;
+    white-space: nowrap;
+}
+
+.pagination .page-link {
+    color: var(--supplyguard-blue);
+}
+
+.pagination .page-item.active .page-link {
+    border-color: var(--supplyguard-blue);
+    background-color: var(--supplyguard-blue);
+}

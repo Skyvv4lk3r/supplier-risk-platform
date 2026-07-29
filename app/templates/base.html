@@ -85,12 +85,15 @@
                     </li>
 
                     <li class="nav-item">
-                        <span
-                            class="nav-link disabled"
-                            aria-disabled="true"
+                        <a
+                            class="nav-link
+                                {% if request.endpoint == 'main.orders' %}
+                                    active
+                                {% endif %}"
+                            href="{{ url_for('main.orders') }}"
                         >
                             Purchase Orders
-                        </span>
+                        </a>
                     </li>
 
                     <li class="nav-item">
