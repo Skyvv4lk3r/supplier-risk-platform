@@ -1,0 +1,31 @@
+supplier_id,supplier_code,supplier_name,region,country,supplier_profile,historical_delay_rate,defect_rate,cancellation_rate,average_lead_days,lead_time_variability,average_order_quantity,risk_score,risk_category,created_at
+1,SUP-001,Apex Semiconductor Supply,East Asia,Japan,High-Risk,0.2568,0.0756,0.0923,25.6700,9.5200,3348,55.2500,Medium Risk,2025-01-01T00:00:00
+2,SUP-002,Aranya Precision Components,India,India,Average,0.1674,0.0875,0.0520,17.6200,5.7500,2193,39.6700,Medium Risk,2025-01-01T00:00:00
+3,SUP-003,Atlas Industrial Materials,East Asia,Singapore,Reliable,0.0649,0.0215,0.0205,8.5400,1.2400,2110,12.4600,Low Risk,2025-01-01T00:00:00
+4,SUP-004,Aurora Electronic Assemblies,India,India,High-Risk,0.4361,0.1398,0.1176,39.5200,7.9400,1036,79.9100,High Risk,2025-01-01T00:00:00
+5,SUP-005,BluePeak Packaging Systems,East Asia,Taiwan,High-Risk,0.2419,0.0737,0.1135,31.7800,8.7400,3844,55.6500,Medium Risk,2025-01-01T00:00:00
+6,SUP-006,Cedar Ridge Components,Europe,Germany,High-Risk,0.3904,0.1264,0.1015,27.6000,4.7300,4825,68.2300,High Risk,2025-01-01T00:00:00
+7,SUP-007,CoreLink Manufacturing,North America,Canada,Reliable,0.0493,0.0263,0.0256,9.5700,0.9300,1373,12.1700,Low Risk,2025-01-01T00:00:00
+8,SUP-008,Crescent Testing Solutions,India,India,Average,0.1363,0.0470,0.0497,22.0300,5.5300,3988,30.9700,Medium Risk,2025-01-01T00:00:00
+9,SUP-009,DeltaWave Electronics,Europe,Sweden,High-Risk,0.3219,0.1577,0.0584,20.5700,5.1800,4858,61.9200,High Risk,2025-01-01T00:00:00
+10,SUP-010,Evergreen Industrial Supply,Europe,Sweden,Reliable,0.0716,0.0165,0.0150,8.6800,2.3300,1491,12.9300,Low Risk,2025-01-01T00:00:00
+11,SUP-011,Formosa Component Works,India,India,Average,0.1562,0.0476,0.0478,18.5100,2.3900,2228,28.4700,Low Risk,2025-01-01T00:00:00
+12,SUP-012,Frontier Packaging Group,India,India,Average,0.1036,0.0971,0.0645,24.5900,3.2000,3246,34.3700,Medium Risk,2025-01-01T00:00:00
+13,SUP-013,GlobalCircuit Materials,Europe,Poland,Reliable,0.1001,0.0387,0.0135,9.9900,1.0100,1394,16.4500,Low Risk,2025-01-01T00:00:00
+14,SUP-014,Granite Peak Technologies,North America,Mexico,Reliable,0.0710,0.0181,0.0092,13.3700,1.1900,1426,10.9100,Low Risk,2025-01-01T00:00:00
+15,SUP-015,Han River Electronics,India,India,Average,0.2317,0.0790,0.0359,23.2900,4.6300,3542,40.0800,Medium Risk,2025-01-01T00:00:00
+16,SUP-016,Helios Assembly Systems,India,India,Reliable,0.0885,0.0134,0.0125,7.4600,1.8900,876,12.9700,Low Risk,2025-01-01T00:00:00
+17,SUP-017,Kaveri Industrial Components,Europe,Netherlands,Reliable,0.0430,0.0141,0.0176,8.8800,2.8400,2480,11.2900,Low Risk,2025-01-01T00:00:00
+18,SUP-018,Liberty Micro Devices,North America,Canada,Average,0.1494,0.0693,0.0114,29.2500,4.1700,2295,28.3100,Low Risk,2025-01-01T00:00:00
+19,SUP-019,Meridian Raw Materials,North America,Mexico,Average,0.0965,0.0615,0.0394,28.8800,4.5700,2535,27.2300,Low Risk,2025-01-01T00:00:00
+20,SUP-020,Nordic Test Equipment,East Asia,South Korea,High-Risk,0.2801,0.0998,0.0973,30.9700,4.6600,2818,55.0700,Medium Risk,2025-01-01T00:00:00
+21,SUP-021,Nova Precision Supply,East Asia,Singapore,Average,0.2592,0.0355,0.0432,13.9500,5.0300,1180,37.7100,Medium Risk,2025-01-01T00:00:00
+22,SUP-022,Orion Component Systems,North America,United States,Reliable,0.0893,0.0391,0.0231,8.1900,2.8200,2451,19.1800,Low Risk,2025-01-01T00:00:00
+23,SUP-023,Pacific Circuit Partners,Europe,Netherlands,Average,0.0875,0.0666,0.0323,26.9400,5.6400,3883,27.6100,Low Risk,2025-01-01T00:00:00
+24,SUP-024,Pioneer Industrial Technologies,North America,United States,High-Risk,0.4859,0.0949,0.0967,26.4000,11.5200,1903,79.3500,High Risk,2025-01-01T00:00:00
+25,SUP-025,Rhine Valley Materials,East Asia,Japan,Reliable,0.0340,0.0274,0.0298,16.8100,2.4500,2192,13.5600,Low Risk,2025-01-01T00:00:00
+26,SUP-026,Sakura Micro Devices,Europe,Poland,Reliable,0.1104,0.0308,0.0095,15.4900,2.2600,1320,17.2000,Low Risk,2025-01-01T00:00:00
+27,SUP-027,Sierra Testing Equipment,East Asia,South Korea,High-Risk,0.2283,0.1496,0.0689,43.4200,6.3100,1159,56.1200,Medium Risk,2025-01-01T00:00:00
+28,SUP-028,Summit Electronic Supply,North America,United States,Reliable,0.1048,0.0161,0.0054,13.5900,2.7200,589,14.7400,Low Risk,2025-01-01T00:00:00
+29,SUP-029,Vector Assembly Solutions,East Asia,Japan,Average,0.1421,0.0833,0.0683,21.0100,2.6500,3790,35.3600,Medium Risk,2025-01-01T00:00:00
+30,SUP-030,Zenith Packaging Materials,India,India,Reliable,0.0507,0.0153,0.0203,8.3400,1.9100,527,11.2800,Low Risk,2025-01-01T00:00:00
