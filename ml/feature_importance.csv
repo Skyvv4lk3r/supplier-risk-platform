@@ -1,0 +1,23 @@
+rank,feature,importance
+1,order_quantity,0.177097
+2,shipping_distance_km,0.156526
+3,expected_lead_days,0.126874
+4,historical_delay_rate,0.073563
+5,cancellation_rate,0.06179
+6,lead_time_variability,0.05907
+7,defect_rate,0.044679
+8,average_lead_days,0.041176
+9,average_order_quantity,0.031868
+10,priority_High,0.028237
+11,priority_Normal,0.027678
+12,priority_Critical,0.022968
+13,product_category_Electronic Assemblies,0.021957
+14,product_category_Industrial Raw Materials,0.021365
+15,product_category_Packaging Materials,0.021339
+16,product_category_Semiconductor Components,0.020957
+17,priority_Low,0.020456
+18,product_category_Testing Equipment,0.017682
+19,region_India,0.007221
+20,region_East Asia,0.006467
+21,region_North America,0.005632
+22,region_Europe,0.005399

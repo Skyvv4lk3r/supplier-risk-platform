@@ -1,0 +1,238 @@
+{
+  "project": "SupplyGuard AI",
+  "model_purpose": "Predict whether a completed purchase order would be delivered late using pre-delivery information.",
+  "synthetic_data_disclaimer": "The model was trained using synthetic supplier and purchase-order data created for project demonstration. Its performance does not represent expected accuracy on real enterprise supply-chain data.",
+  "random_state": 42,
+  "test_size": 0.2,
+  "dataset": {
+    "total_source_orders": 2000,
+    "completed_orders_used": 1811,
+    "excluded_pending_orders": 90,
+    "excluded_cancelled_orders": 99,
+    "on_time_orders": 1351,
+    "delayed_orders": 460
+  },
+  "training_rows": 1448,
+  "testing_rows": 363,
+  "training_class_distribution": {
+    "0": 1080,
+    "1": 368
+  },
+  "testing_class_distribution": {
+    "0": 271,
+    "1": 92
+  },
+  "numerical_features": [
+    "historical_delay_rate",
+    "defect_rate",
+    "cancellation_rate",
+    "average_lead_days",
+    "lead_time_variability",
+    "average_order_quantity",
+    "order_quantity",
+    "expected_lead_days",
+    "shipping_distance_km"
+  ],
+  "categorical_features": [
+    "product_category",
+    "priority",
+    "region"
+  ],
+  "forbidden_prediction_features": [
+    "actual_delivery_date",
+    "actual_lead_days",
+    "delay_days",
+    "had_quality_issue",
+    "is_delayed",
+    "predicted_delay_probability",
+    "risk_category",
+    "risk_score",
+    "status",
+    "supplier_profile",
+    "was_cancelled"
+  ],
+  "target_leakage_detected": false,
+  "model": {
+    "type": "RandomForestClassifier",
+    "parameters": {
+      "n_estimators": 200,
+      "max_depth": 10,
+      "min_samples_split": 5,
+      "class_weight": "balanced",
+      "random_state": 42,
+      "n_jobs": -1
+    },
+    "pipeline_saved_as_single_file": true
+  },
+  "evaluation": {
+    "accuracy": 0.6721763085399449,
+    "precision": 0.3884297520661157,
+    "recall": 0.5108695652173914,
+    "f1_score": 0.4413145539906103,
+    "roc_auc": 0.6740333707684902,
+    "confusion_matrix": [
+      [
+        197,
+        74
+      ],
+      [
+        45,
+        47
+      ]
+    ],
+    "classification_report": {
+      "On Time": {
+        "precision": 0.8140495867768595,
+        "recall": 0.7269372693726938,
+        "f1-score": 0.7680311890838206,
+        "support": 271.0
+      },
+      "Delayed": {
+        "precision": 0.3884297520661157,
+        "recall": 0.5108695652173914,
+        "f1-score": 0.4413145539906103,
+        "support": 92.0
+      },
+      "accuracy": 0.6721763085399449,
+      "macro avg": {
+        "precision": 0.6012396694214875,
+        "recall": 0.6189034172950425,
+        "f1-score": 0.6046728715372155,
+        "support": 363.0
+      },
+      "weighted avg": {
+        "precision": 0.7061789950595359,
+        "recall": 0.6721763085399449,
+        "f1-score": 0.6852269730271392,
+        "support": 363.0
+      }
+    }
+  },
+  "top_feature_importances": [
+    {
+      "rank": 1,
+      "feature": "order_quantity",
+      "importance": 0.177097
+    },
+    {
+      "rank": 2,
+      "feature": "shipping_distance_km",
+      "importance": 0.156526
+    },
+    {
+      "rank": 3,
+      "feature": "expected_lead_days",
+      "importance": 0.126874
+    },
+    {
+      "rank": 4,
+      "feature": "historical_delay_rate",
+      "importance": 0.073563
+    },
+    {
+      "rank": 5,
+      "feature": "cancellation_rate",
+      "importance": 0.06179
+    },
+    {
+      "rank": 6,
+      "feature": "lead_time_variability",
+      "importance": 0.05907
+    },
+    {
+      "rank": 7,
+      "feature": "defect_rate",
+      "importance": 0.044679
+    },
+    {
+      "rank": 8,
+      "feature": "average_lead_days",
+      "importance": 0.041176
+    },
+    {
+      "rank": 9,
+      "feature": "average_order_quantity",
+      "importance": 0.031868
+    },
+    {
+      "rank": 10,
+      "feature": "priority_High",
+      "importance": 0.028237
+    },
+    {
+      "rank": 11,
+      "feature": "priority_Normal",
+      "importance": 0.027678
+    },
+    {
+      "rank": 12,
+      "feature": "priority_Critical",
+      "importance": 0.022968
+    },
+    {
+      "rank": 13,
+      "feature": "product_category_Electronic Assemblies",
+      "importance": 0.021957
+    },
+    {
+      "rank": 14,
+      "feature": "product_category_Industrial Raw Materials",
+      "importance": 0.021365
+    },
+    {
+      "rank": 15,
+      "feature": "product_category_Packaging Materials",
+      "importance": 0.021339
+    },
+    {
+      "rank": 16,
+      "feature": "product_category_Semiconductor Components",
+      "importance": 0.020957
+    },
+    {
+      "rank": 17,
+      "feature": "priority_Low",
+      "importance": 0.020456
+    },
+    {
+      "rank": 18,
+      "feature": "product_category_Testing Equipment",
+      "importance": 0.017682
+    },
+    {
+      "rank": 19,
+      "feature": "region_India",
+      "importance": 0.007221
+    },
+    {
+      "rank": 20,
+      "feature": "region_East Asia",
+      "importance": 0.006467
+    }
+  ],
+  "reload_verification": {
+    "model_reloaded_successfully": true,
+    "sample_count": 5,
+    "sample_predictions": [
+      0,
+      1,
+      1,
+      1,
+      0
+    ],
+    "sample_delay_probabilities": [
+      0.437116,
+      0.641269,
+      0.513675,
+      0.575037,
+      0.416282
+    ]
+  },
+  "library_versions": {
+    "python": "3.12.10",
+    "pandas": "3.0.5",
+    "numpy": "2.5.1",
+    "scikit_learn": "1.9.0",
+    "joblib": "1.5.3"
+  }
+}
