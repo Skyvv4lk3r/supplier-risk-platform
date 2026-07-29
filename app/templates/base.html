@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1"
+    >
+
+    <meta
+        name="description"
+        content="SupplyGuard AI supplier-risk and delivery-prediction platform"
+    >
+
+    <title>
+        {% block title %}SupplyGuard AI{% endblock %}
+    </title>
+
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/styles.css') }}"
+    >
+
+    {% block extra_head %}{% endblock %}
+</head>
+
+<body>
+    <nav
+        class="navbar navbar-expand-lg navbar-dark supplyguard-navbar shadow-sm"
+    >
+        <div class="container-fluid px-lg-4">
+            <a
+                class="navbar-brand fw-bold"
+                href="{{ url_for('main.dashboard') }}"
+            >
+                SupplyGuard AI
+            </a>
+
+            <button
+                class="navbar-toggler"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#mainNavigation"
+                aria-controls="mainNavigation"
+                aria-expanded="false"
+                aria-label="Toggle navigation"
+            >
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div
+                class="collapse navbar-collapse"
+                id="mainNavigation"
+            >
+                <ul class="navbar-nav ms-auto align-items-lg-center">
+                    <li class="nav-item">
+                        <a
+                            class="nav-link active"
+                            href="{{ url_for('main.dashboard') }}"
+                        >
+                            Dashboard
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <span
+                            class="nav-link disabled"
+                            aria-disabled="true"
+                        >
+                            Suppliers
+                        </span>
+                    </li>
+
+                    <li class="nav-item">
+                        <span
+                            class="nav-link disabled"
+                            aria-disabled="true"
+                        >
+                            Purchase Orders
+                        </span>
+                    </li>
+
+                    <li class="nav-item">
+                        <span
+                            class="nav-link disabled"
+                            aria-disabled="true"
+                        >
+                            Predict Risk
+                        </span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container-fluid px-3 px-lg-4 py-4">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="border-top bg-white py-3 mt-auto">
+        <div class="container-fluid px-lg-4">
+            <div
+                class="d-flex flex-column flex-md-row
+                       justify-content-between gap-2"
+            >
+                <span class="text-muted small">
+                    SupplyGuard AI
+                </span>
+
+                <span class="text-muted small">
+                    Portfolio demonstration using synthetic data
+                </span>
+            </div>
+        </div>
+    </footer>
+
+    <script
+        src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    ></script>
+
+    <script
+        src="{{ url_for('static', filename='js/charts.js') }}"
+    ></script>
+
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

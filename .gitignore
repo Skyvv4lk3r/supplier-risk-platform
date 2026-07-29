@@ -1,0 +1,49 @@
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# Python cache files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Test and coverage output
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+test-results/
+
+# IDE settings
+.vscode/
+.idea/
+*.code-workspace
+
+# Operating-system files
+.DS_Store
+Thumbs.db
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Local SQLite databases
+instance/*.db
+instance/*.sqlite
+instance/*.sqlite3
+
+# Logs
+*.log
+logs/
+
+# Packaging output
+build/
+dist/
+*.egg-info/
+
+# Temporary files
+*.tmp
+*.temp
+~$*
