@@ -1,0 +1,382 @@
+{% extends "base.html" %}
+
+{% block title %}
+{{ detail.supplier.name }} | SupplyGuard AI
+{% endblock %}
+
+{% macro risk_badge(category) %}
+    {% if category == "High Risk" %}
+        <span class="badge risk-badge risk-high">
+            High Risk
+        </span>
+    {% elif category == "Medium Risk" %}
+        <span class="badge risk-badge risk-medium">
+            Medium Risk
+        </span>
+    {% else %}
+        <span class="badge risk-badge risk-low">
+            Low Risk
+        </span>
+    {% endif %}
+{% endmacro %}
+
+{% block content %}
+<a
+    href="{{ url_for('main.suppliers') }}"
+    class="btn btn-sm btn-outline-secondary mb-4"
+>
+    ← Back to suppliers
+</a>
+
+<section class="supplier-detail-header mb-4">
+    <div>
+        <p class="dashboard-eyebrow mb-2">
+            {{ detail.supplier.supplier_code }}
+        </p>
+
+        <h1 class="h2 fw-bold mb-2">
+            {{ detail.supplier.name }}
+        </h1>
+
+        <p class="text-muted mb-0">
+            {{ detail.supplier.country }},
+            {{ detail.supplier.region }}
+        </p>
+    </div>
+
+    <div class="supplier-risk-summary">
+        <div class="small text-muted">
+            Historical supplier risk
+        </div>
+
+        <div class="supplier-risk-score">
+            {{ "%.2f"|format(
+                detail.supplier.risk_score
+            ) }}
+        </div>
+
+        {{
+            risk_badge(
+                detail.supplier.risk_category
+            )
+        }}
+    </div>
+</section>
+
+<section class="row g-3 mb-4">
+    {% set metrics = [
+        ("Total orders", detail.metrics.total_orders),
+        (
+            "On-time delivery",
+            "%.2f%%"|format(
+                detail.metrics.on_time_delivery_rate
+            )
+        ),
+        (
+            "Average delay",
+            "%.2f days"|format(
+                detail.metrics.average_delay_days
+            )
+        ),
+        (
+            "Defect rate",
+            "%.2f%%"|format(
+                detail.metrics.defect_rate
+            )
+        ),
+        (
+            "Cancellation rate",
+            "%.2f%%"|format(
+                detail.metrics.cancellation_rate
+            )
+        ),
+        (
+            "Average lead time",
+            "%.2f days"|format(
+                detail.metrics.average_lead_days
+            )
+        ),
+        (
+            "Lead-time variability",
+            "%.2f days"|format(
+                detail.metrics.lead_time_variability
+            )
+        )
+    ] %}
+
+    {% for label, value in metrics %}
+        <div class="col-sm-6 col-lg-4 col-xl">
+            <article
+                class="card metric-card h-100
+                       border-0 shadow-sm"
+            >
+                <div class="card-body">
+                    <div class="metric-label">
+                        {{ label }}
+                    </div>
+
+                    <div class="supplier-metric-value">
+                        {{ value }}
+                    </div>
+                </div>
+            </article>
+        </div>
+    {% endfor %}
+</section>
+
+<section class="row g-4 mb-4">
+    <div class="col-xl-7">
+        <article
+            class="card dashboard-panel
+                   h-100 border-0 shadow-sm"
+        >
+            <div class="card-header dashboard-panel-header">
+                <div>
+                    <h2 class="h5 fw-bold mb-1">
+                        Monthly delivery performance
+                    </h2>
+
+                    <p class="small text-muted mb-0">
+                        Actual completed-order on-time rate
+                    </p>
+                </div>
+            </div>
+
+            <div class="card-body chart-container">
+                <canvas
+                    id="supplierTrendChart"
+                    aria-label="Supplier monthly on-time trend"
+                ></canvas>
+
+                <div
+                    id="supplierTrendEmpty"
+                    class="empty-state d-none"
+                >
+                    No completed-order trend is available.
+                </div>
+            </div>
+        </article>
+    </div>
+
+    <div class="col-xl-5">
+        <article
+            class="card dashboard-panel
+                   h-100 border-0 shadow-sm"
+        >
+            <div class="card-header dashboard-panel-header">
+                <div>
+                    <h2 class="h5 fw-bold mb-1">
+                        Major historical risk factors
+                    </h2>
+
+                    <p class="small text-muted mb-0">
+                        Business-rule explanations supporting
+                        the weighted risk score
+                    </p>
+                </div>
+            </div>
+
+            <div class="card-body">
+                {% if detail.risk_factors %}
+                    <div class="risk-factor-list">
+                        {% for factor in detail.risk_factors %}
+                            <article
+                                class="risk-factor-item
+                                       risk-factor-{{ factor.severity }}"
+                            >
+                                <div
+                                    class="d-flex
+                                           justify-content-between
+                                           gap-3"
+                                >
+                                    <h3 class="h6 fw-bold mb-1">
+                                        {{ factor.title }}
+                                    </h3>
+
+                                    {% if factor.contribution > 0 %}
+                                        <span
+                                            class="factor-contribution"
+                                        >
+                                            +{{
+                                                "%.2f"|format(
+                                                    factor.contribution
+                                                )
+                                            }}
+                                        </span>
+                                    {% endif %}
+                                </div>
+
+                                <p class="small text-muted mb-0">
+                                    {{ factor.description }}
+                                </p>
+                            </article>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="empty-state py-4">
+                        No major historical risk factors were
+                        detected for this supplier.
+                    </div>
+                {% endif %}
+
+                <p class="small text-muted mt-3 mb-0">
+                    These are transparent business-rule explanations,
+                    not exact causal explanations.
+                </p>
+            </div>
+        </article>
+    </div>
+</section>
+
+<section class="card recommendation-card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+        <p class="dashboard-eyebrow mb-2">
+            PROCUREMENT RECOMMENDATION
+        </p>
+
+        <h2 class="h5 fw-bold mb-3">
+            {{ detail.recommendation.summary }}
+        </h2>
+
+        <ul class="mb-0">
+            {% for action in detail.recommendation.actions %}
+                <li class="mb-2">
+                    {{ action }}
+                </li>
+            {% endfor %}
+        </ul>
+    </div>
+</section>
+
+<section class="card border-0 shadow-sm">
+    <div class="card-header dashboard-panel-header">
+        <div>
+            <h2 class="h5 fw-bold mb-1">
+                Recent purchase orders
+            </h2>
+
+            <p class="small text-muted mb-0">
+                Most recent supplier order activity
+            </p>
+        </div>
+    </div>
+
+    <div class="card-body p-0">
+        {% if detail.recent_orders %}
+            <div class="table-responsive">
+                <table
+                    class="table dashboard-table
+                           align-middle mb-0"
+                >
+                    <thead>
+                        <tr>
+                            <th>Order</th>
+                            <th>Category</th>
+                            <th>Quantity</th>
+                            <th>Order date</th>
+                            <th>Expected</th>
+                            <th>Actual</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                            <th>Outcome</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for order in detail.recent_orders %}
+                            <tr>
+                                <td class="fw-semibold">
+                                    {{ order.order_code }}
+                                </td>
+
+                                <td>
+                                    {{ order.product_category }}
+                                </td>
+
+                                <td>
+                                    {{
+                                        "{:,}".format(
+                                            order.order_quantity
+                                        )
+                                    }}
+                                </td>
+
+                                <td>
+                                    {{
+                                        order.order_date.strftime(
+                                            "%d %b %Y"
+                                        )
+                                    }}
+                                </td>
+
+                                <td>
+                                    {{
+                                        order.expected_delivery_date
+                                        .strftime("%d %b %Y")
+                                    }}
+                                </td>
+
+                                <td>
+                                    {% if order.actual_delivery_date %}
+                                        {{
+                                            order.actual_delivery_date
+                                            .strftime("%d %b %Y")
+                                        }}
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {{ order.priority }}
+                                </td>
+
+                                <td>
+                                    {{ order.status }}
+                                </td>
+
+                                <td>
+                                    {% if order.status == "Cancelled" %}
+                                        <span class="badge text-bg-secondary">
+                                            Cancelled
+                                        </span>
+                                    {% elif order.status == "Pending" %}
+                                        <span class="badge text-bg-warning">
+                                            Pending
+                                        </span>
+                                    {% elif order.is_delayed %}
+                                        <span class="badge text-bg-danger">
+                                            Delayed
+                                        </span>
+                                    {% else %}
+                                        <span class="badge text-bg-success">
+                                            On time
+                                        </span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                No purchase orders are available.
+            </div>
+        {% endif %}
+    </div>
+</section>
+
+<script
+    id="supplierTrendData"
+    type="application/json"
+>
+    {{ detail.monthly_trend | tojson }}
+</script>
+{% endblock %}
+
+{% block extra_scripts %}
+<script
+    src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"
+></script>
+{% endblock %}

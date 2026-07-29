@@ -61,7 +61,10 @@
                 <ul class="navbar-nav ms-auto align-items-lg-center">
                     <li class="nav-item">
                         <a
-                            class="nav-link active"
+                            class="nav-link
+                                {% if request.endpoint == 'main.dashboard' %}
+                                    active
+                                {% endif %}"
                             href="{{ url_for('main.dashboard') }}"
                         >
                             Dashboard
@@ -69,12 +72,16 @@
                     </li>
 
                     <li class="nav-item">
-                        <span
-                            class="nav-link disabled"
-                            aria-disabled="true"
+                        <a
+                            class="nav-link
+                                {% if request.endpoint in
+                                    ['main.suppliers', 'main.supplier_detail'] %}
+                                    active
+                                {% endif %}"
+                            href="{{ url_for('main.suppliers') }}"
                         >
                             Suppliers
-                        </span>
+                        </a>
                     </li>
 
                     <li class="nav-item">

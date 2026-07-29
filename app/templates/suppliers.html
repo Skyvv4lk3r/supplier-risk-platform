@@ -1,0 +1,359 @@
+{% extends "base.html" %}
+
+{% block title %}
+Suppliers | SupplyGuard AI
+{% endblock %}
+
+{% macro risk_badge(category) %}
+    {% if category == "High Risk" %}
+        <span class="badge risk-badge risk-high">
+            High Risk
+        </span>
+    {% elif category == "Medium Risk" %}
+        <span class="badge risk-badge risk-medium">
+            Medium Risk
+        </span>
+    {% else %}
+        <span class="badge risk-badge risk-low">
+            Low Risk
+        </span>
+    {% endif %}
+{% endmacro %}
+
+{% block content %}
+<section class="mb-4">
+    <p class="dashboard-eyebrow mb-2">
+        SUPPLIER PERFORMANCE
+    </p>
+
+    <h1 class="h2 fw-bold mb-2">
+        Supplier Analysis
+    </h1>
+
+    <p class="text-muted mb-0">
+        Search, filter and compare supplier reliability using
+        historical order and risk metrics.
+    </p>
+</section>
+
+{% if supplier_error %}
+    <div class="alert alert-danger">
+        {{ supplier_error }}
+    </div>
+{% endif %}
+
+<section class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+        <form
+            method="get"
+            action="{{ url_for('main.suppliers') }}"
+            class="row g-3 align-items-end"
+        >
+            <div class="col-md-6 col-xl-3">
+                <label
+                    for="name"
+                    class="form-label fw-semibold"
+                >
+                    Supplier name
+                </label>
+
+                <input
+                    type="search"
+                    class="form-control"
+                    id="name"
+                    name="name"
+                    value="{{ selected_name }}"
+                    placeholder="Search supplier..."
+                >
+            </div>
+
+            <div class="col-md-6 col-xl-2">
+                <label
+                    for="region"
+                    class="form-label fw-semibold"
+                >
+                    Region
+                </label>
+
+                <select
+                    class="form-select"
+                    id="region"
+                    name="region"
+                >
+                    <option value="">
+                        All regions
+                    </option>
+
+                    {% for region in filter_options.regions %}
+                        <option
+                            value="{{ region }}"
+                            {% if region == selected_region %}
+                                selected
+                            {% endif %}
+                        >
+                            {{ region }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-6 col-xl-2">
+                <label
+                    for="risk_category"
+                    class="form-label fw-semibold"
+                >
+                    Risk category
+                </label>
+
+                <select
+                    class="form-select"
+                    id="risk_category"
+                    name="risk_category"
+                >
+                    <option value="">
+                        All categories
+                    </option>
+
+                    {% for category in
+                        filter_options.risk_categories %}
+                        <option
+                            value="{{ category }}"
+                            {% if category ==
+                                selected_risk_category %}
+                                selected
+                            {% endif %}
+                        >
+                            {{ category }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-6 col-xl-3">
+                <label
+                    for="sort"
+                    class="form-label fw-semibold"
+                >
+                    Sort by
+                </label>
+
+                <select
+                    class="form-select"
+                    id="sort"
+                    name="sort"
+                >
+                    <option
+                        value="risk_desc"
+                        {% if selected_sort == "risk_desc" %}
+                            selected
+                        {% endif %}
+                    >
+                        Risk score: highest first
+                    </option>
+
+                    <option
+                        value="risk_asc"
+                        {% if selected_sort == "risk_asc" %}
+                            selected
+                        {% endif %}
+                    >
+                        Risk score: lowest first
+                    </option>
+
+                    <option
+                        value="on_time_desc"
+                        {% if selected_sort == "on_time_desc" %}
+                            selected
+                        {% endif %}
+                    >
+                        On-time rate: highest first
+                    </option>
+
+                    <option
+                        value="on_time_asc"
+                        {% if selected_sort == "on_time_asc" %}
+                            selected
+                        {% endif %}
+                    >
+                        On-time rate: lowest first
+                    </option>
+
+                    <option
+                        value="orders_desc"
+                        {% if selected_sort == "orders_desc" %}
+                            selected
+                        {% endif %}
+                    >
+                        Total orders: highest first
+                    </option>
+
+                    <option
+                        value="orders_asc"
+                        {% if selected_sort == "orders_asc" %}
+                            selected
+                        {% endif %}
+                    >
+                        Total orders: lowest first
+                    </option>
+                </select>
+            </div>
+
+            <div class="col-xl-2">
+                <div class="d-grid gap-2 d-sm-flex">
+                    <button
+                        type="submit"
+                        class="btn btn-primary flex-grow-1"
+                    >
+                        Apply
+                    </button>
+
+                    <a
+                        href="{{ url_for('main.suppliers') }}"
+                        class="btn btn-outline-secondary"
+                    >
+                        Reset
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+</section>
+
+<section class="card border-0 shadow-sm">
+    <div
+        class="card-header dashboard-panel-header"
+    >
+        <div>
+            <h2 class="h5 fw-bold mb-1">
+                Supplier records
+            </h2>
+
+            <p class="small text-muted mb-0">
+                {{ suppliers|length }} supplier(s) found
+            </p>
+        </div>
+    </div>
+
+    <div class="card-body p-0">
+        {% if suppliers %}
+            <div class="table-responsive">
+                <table
+                    class="table dashboard-table
+                           supplier-table align-middle mb-0"
+                >
+                    <thead>
+                        <tr>
+                            <th>Supplier</th>
+                            <th>Region</th>
+                            <th>Total orders</th>
+                            <th>On-time</th>
+                            <th>Delay rate</th>
+                            <th>Defect rate</th>
+                            <th>Cancellation</th>
+                            <th>Avg lead</th>
+                            <th>Risk score</th>
+                            <th>Category</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for supplier in suppliers %}
+                            <tr>
+                                <td>
+                                    <a
+                                        href="{{
+                                            url_for(
+                                                'main.supplier_detail',
+                                                supplier_id=supplier.id
+                                            )
+                                        }}"
+                                        class="supplier-name-link"
+                                    >
+                                        {{ supplier.name }}
+                                    </a>
+
+                                    <div class="small text-muted">
+                                        {{ supplier.supplier_code }}
+                                    </div>
+                                </td>
+
+                                <td>
+                                    {{ supplier.region }}
+
+                                    <div class="small text-muted">
+                                        {{ supplier.country }}
+                                    </div>
+                                </td>
+
+                                <td>
+                                    {{ supplier.total_orders }}
+                                </td>
+
+                                <td>
+                                    {{
+                                        "%.2f"|format(
+                                            supplier.on_time_delivery_rate
+                                        )
+                                    }}%
+                                </td>
+
+                                <td>
+                                    {{
+                                        "%.2f"|format(
+                                            supplier.delay_rate
+                                        )
+                                    }}%
+                                </td>
+
+                                <td>
+                                    {{
+                                        "%.2f"|format(
+                                            supplier.defect_rate
+                                        )
+                                    }}%
+                                </td>
+
+                                <td>
+                                    {{
+                                        "%.2f"|format(
+                                            supplier.cancellation_rate
+                                        )
+                                    }}%
+                                </td>
+
+                                <td>
+                                    {{
+                                        "%.2f"|format(
+                                            supplier.average_lead_days
+                                        )
+                                    }} days
+                                </td>
+
+                                <td class="fw-bold">
+                                    {{
+                                        "%.2f"|format(
+                                            supplier.risk_score
+                                        )
+                                    }}
+                                </td>
+
+                                <td>
+                                    {{
+                                        risk_badge(
+                                            supplier.risk_category
+                                        )
+                                    }}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                No suppliers match the selected filters.
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

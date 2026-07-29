@@ -252,3 +252,108 @@ main {
     color: #7b8494;
     text-align: center;
 }
+
+.supplier-table {
+    min-width: 1240px;
+}
+
+.supplier-name-link {
+    color: var(--supplyguard-navy);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.supplier-name-link:hover {
+    color: var(--supplyguard-blue);
+    text-decoration: underline;
+}
+
+.supplier-detail-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+    padding: 1.5rem;
+    border: 1px solid #e3e8f0;
+    border-radius: 1rem;
+    background-color: #ffffff;
+    box-shadow: 0 0.125rem 0.25rem rgb(0 0 0 / 8%);
+}
+
+.supplier-risk-summary {
+    min-width: 200px;
+    text-align: right;
+}
+
+.supplier-risk-score {
+    margin: 0.2rem 0 0.5rem;
+    color: var(--supplyguard-navy);
+    font-size: 2.5rem;
+    font-weight: 750;
+    line-height: 1;
+}
+
+.supplier-metric-value {
+    margin-top: 0.5rem;
+    color: var(--supplyguard-navy);
+    font-size: 1.35rem;
+    font-weight: 750;
+}
+
+.risk-factor-list {
+    display: grid;
+    gap: 0.85rem;
+}
+
+.risk-factor-item {
+    padding: 1rem;
+    border-left: 4px solid #6c757d;
+    border-radius: 0.5rem;
+    background-color: #f8fafc;
+}
+
+.risk-factor-high {
+    border-left-color: #dc3545;
+}
+
+.risk-factor-medium {
+    border-left-color: #f0ad4e;
+}
+
+.factor-contribution {
+    flex-shrink: 0;
+    color: #b02a37;
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.recommendation-card {
+    border-left: 5px solid var(--supplyguard-blue) !important;
+    background-color: #f8fbff;
+}
+
+.error-page {
+    max-width: 650px;
+    margin: 6rem auto;
+    padding: 3rem;
+    text-align: center;
+}
+
+.error-code {
+    color: var(--supplyguard-blue);
+    font-size: 5rem;
+    font-weight: 800;
+    line-height: 1;
+}
+
+@media (max-width: 767.98px) {
+    .supplier-detail-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .supplier-risk-summary {
+        min-width: auto;
+        text-align: left;
+    }
+}

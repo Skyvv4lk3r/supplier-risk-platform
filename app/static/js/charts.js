@@ -283,3 +283,126 @@ document.addEventListener(
     "DOMContentLoaded",
     initializeDashboardCharts
 );
+
+/**
+ * Build the supplier-detail monthly delivery chart.
+ */
+function initializeSupplierTrendChart() {
+    const dataElement = document.getElementById(
+        "supplierTrendData"
+    );
+
+    if (!dataElement) {
+        return;
+    }
+
+    if (typeof Chart === "undefined") {
+        console.error(
+            "Chart.js is unavailable for the supplier trend."
+        );
+        return;
+    }
+
+    let trendData;
+
+    try {
+        trendData = JSON.parse(
+            dataElement.textContent
+        );
+    } catch (error) {
+        console.error(
+            "Supplier trend data could not be parsed.",
+            error
+        );
+        return;
+    }
+
+    const chartElement = document.getElementById(
+        "supplierTrendChart"
+    );
+
+    if (
+        !chartElement
+        || !trendData
+        || !hasChartData(trendData.completed_counts)
+    ) {
+        showEmptyState(
+            "supplierTrendChart",
+            "supplierTrendEmpty"
+        );
+        return;
+    }
+
+    new Chart(
+        chartElement,
+        {
+            type: "line",
+            data: {
+                labels: trendData.labels,
+                datasets: [
+                    {
+                        label: "On-time delivery rate",
+                        data: trendData.values,
+                        borderColor: "#2456a6",
+                        backgroundColor:
+                            "rgba(36, 86, 166, 0.12)",
+                        fill: true,
+                        tension: 0.3,
+                        pointRadius: 3,
+                        pointHoverRadius: 6,
+                    },
+                ],
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: {
+                    intersect: false,
+                    mode: "index",
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        ticks: {
+                            callback(value) {
+                                return `${value}%`;
+                            },
+                        },
+                    },
+                    x: {
+                        grid: {
+                            display: false,
+                        },
+                    },
+                },
+                plugins: {
+                    legend: {
+                        position: "bottom",
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label(context) {
+                                const index = context.dataIndex;
+
+                                return [
+                                    `On-time: ${context.raw}%`,
+                                    `Completed orders: ${
+                                        trendData.completed_counts[
+                                            index
+                                        ]
+                                    }`,
+                                ];
+                            },
+                        },
+                    },
+                },
+            },
+        }
+    );
+}
+
+document.addEventListener(
+    "DOMContentLoaded",
+    initializeSupplierTrendChart
+);
