@@ -1,0 +1,660 @@
+{% extends "base.html" %}
+
+{% block title %}
+Predict Delivery Risk | SupplyGuard AI
+{% endblock %}
+
+{% macro risk_badge(level) %}
+    {% if level == "High" %}
+        <span class="badge prediction-risk-high">
+            High delivery risk
+        </span>
+    {% elif level == "Medium" %}
+        <span class="badge prediction-risk-medium">
+            Medium delivery risk
+        </span>
+    {% else %}
+        <span class="badge prediction-risk-low">
+            Low delivery risk
+        </span>
+    {% endif %}
+{% endmacro %}
+
+{% block content %}
+<section class="mb-4">
+    <p class="dashboard-eyebrow mb-2">
+        PREDICTIVE PROCUREMENT
+    </p>
+
+    <h1 class="h2 fw-bold mb-2">
+        Delivery-Risk Prediction
+    </h1>
+
+    <p class="text-muted mb-0">
+        Estimate whether a proposed purchase order is likely to
+        be delivered late using supplier history and pre-delivery
+        order information.
+    </p>
+</section>
+
+<div
+    class="alert alert-warning border-0 shadow-sm"
+    role="alert"
+>
+    <strong>Synthetic model:</strong>
+    This prediction model was trained only on synthetic supplier
+    and purchase-order data. Its performance does not represent
+    expected accuracy on real enterprise supply-chain data.
+</div>
+
+{% if prediction_error %}
+    <div
+        class="alert alert-danger"
+        role="alert"
+    >
+        {{ prediction_error }}
+    </div>
+{% endif %}
+
+<section class="row g-4">
+    <div class="col-xl-5">
+        <article class="card border-0 shadow-sm">
+            <div class="card-header dashboard-panel-header">
+                <div>
+                    <h2 class="h5 fw-bold mb-1">
+                        Proposed purchase order
+                    </h2>
+
+                    <p class="small text-muted mb-0">
+                        All inputs describe information available
+                        before delivery occurs.
+                    </p>
+                </div>
+            </div>
+
+            <div class="card-body p-4">
+                <form
+                    method="post"
+                    action="{{ url_for('main.predict') }}"
+                    novalidate
+                >
+                    <div class="mb-3">
+                        <label
+                            for="supplier_id"
+                            class="form-label fw-semibold"
+                        >
+                            Supplier
+                        </label>
+
+                        <select
+                            class="form-select
+                                   {% if validation_errors.supplier_id %}
+                                       is-invalid
+                                   {% endif %}"
+                            id="supplier_id"
+                            name="supplier_id"
+                            required
+                        >
+                            <option value="">
+                                Select supplier
+                            </option>
+
+                            {% for supplier in
+                                form_options.suppliers %}
+                                <option
+                                    value="{{ supplier.id }}"
+                                    {% if
+                                        supplier.id|string
+                                        == form_values.supplier_id
+                                    %}
+                                        selected
+                                    {% endif %}
+                                >
+                                    {{ supplier.name }}
+                                    — {{ supplier.risk_category }}
+                                    ({{ supplier.risk_score }})
+                                </option>
+                            {% endfor %}
+                        </select>
+
+                        {% if validation_errors.supplier_id %}
+                            <div class="invalid-feedback">
+                                {{
+                                    validation_errors.supplier_id
+                                }}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label
+                            for="product_category"
+                            class="form-label fw-semibold"
+                        >
+                            Product category
+                        </label>
+
+                        <select
+                            class="form-select
+                                   {% if
+                                       validation_errors.product_category
+                                   %}
+                                       is-invalid
+                                   {% endif %}"
+                            id="product_category"
+                            name="product_category"
+                            required
+                        >
+                            <option value="">
+                                Select category
+                            </option>
+
+                            {% for category in
+                                form_options.product_categories %}
+                                <option
+                                    value="{{ category }}"
+                                    {% if
+                                        category
+                                        == form_values.product_category
+                                    %}
+                                        selected
+                                    {% endif %}
+                                >
+                                    {{ category }}
+                                </option>
+                            {% endfor %}
+                        </select>
+
+                        {% if
+                            validation_errors.product_category
+                        %}
+                            <div class="invalid-feedback">
+                                {{
+                                    validation_errors.product_category
+                                }}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label
+                                for="order_quantity"
+                                class="form-label fw-semibold"
+                            >
+                                Order quantity
+                            </label>
+
+                            <input
+                                type="number"
+                                min="1"
+                                step="1"
+                                class="form-control
+                                       {% if
+                                           validation_errors
+                                           .order_quantity
+                                       %}
+                                           is-invalid
+                                       {% endif %}"
+                                id="order_quantity"
+                                name="order_quantity"
+                                value="{{
+                                    form_values.order_quantity
+                                }}"
+                                placeholder="Example: 2500"
+                                required
+                            >
+
+                            {% if
+                                validation_errors.order_quantity
+                            %}
+                                <div class="invalid-feedback">
+                                    {{
+                                        validation_errors
+                                        .order_quantity
+                                    }}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label
+                                for="expected_lead_days"
+                                class="form-label fw-semibold"
+                            >
+                                Expected lead time
+                            </label>
+
+                            <div class="input-group">
+                                <input
+                                    type="number"
+                                    min="1"
+                                    step="1"
+                                    class="form-control
+                                           {% if
+                                               validation_errors
+                                               .expected_lead_days
+                                           %}
+                                               is-invalid
+                                           {% endif %}"
+                                    id="expected_lead_days"
+                                    name="expected_lead_days"
+                                    value="{{
+                                        form_values
+                                        .expected_lead_days
+                                    }}"
+                                    placeholder="Example: 14"
+                                    required
+                                >
+
+                                <span class="input-group-text">
+                                    days
+                                </span>
+
+                                {% if
+                                    validation_errors
+                                    .expected_lead_days
+                                %}
+                                    <div class="invalid-feedback">
+                                        {{
+                                            validation_errors
+                                            .expected_lead_days
+                                        }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mt-0">
+                        <div class="col-md-6">
+                            <label
+                                for="shipping_distance_km"
+                                class="form-label fw-semibold"
+                            >
+                                Shipping distance
+                            </label>
+
+                            <div class="input-group">
+                                <input
+                                    type="number"
+                                    min="0"
+                                    step="1"
+                                    class="form-control
+                                           {% if
+                                               validation_errors
+                                               .shipping_distance_km
+                                           %}
+                                               is-invalid
+                                           {% endif %}"
+                                    id="shipping_distance_km"
+                                    name="shipping_distance_km"
+                                    value="{{
+                                        form_values
+                                        .shipping_distance_km
+                                    }}"
+                                    placeholder="Example: 4500"
+                                    required
+                                >
+
+                                <span class="input-group-text">
+                                    km
+                                </span>
+
+                                {% if
+                                    validation_errors
+                                    .shipping_distance_km
+                                %}
+                                    <div class="invalid-feedback">
+                                        {{
+                                            validation_errors
+                                            .shipping_distance_km
+                                        }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label
+                                for="priority"
+                                class="form-label fw-semibold"
+                            >
+                                Order priority
+                            </label>
+
+                            <select
+                                class="form-select
+                                       {% if
+                                           validation_errors.priority
+                                       %}
+                                           is-invalid
+                                       {% endif %}"
+                                id="priority"
+                                name="priority"
+                                required
+                            >
+                                <option value="">
+                                    Select priority
+                                </option>
+
+                                {% for priority in
+                                    form_options.priorities %}
+                                    <option
+                                        value="{{ priority }}"
+                                        {% if
+                                            priority
+                                            == form_values.priority
+                                        %}
+                                            selected
+                                        {% endif %}
+                                    >
+                                        {{ priority }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+
+                            {% if validation_errors.priority %}
+                                <div class="invalid-feedback">
+                                    {{
+                                        validation_errors.priority
+                                    }}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="d-grid mt-4">
+                        <button
+                            type="submit"
+                            class="btn btn-primary btn-lg"
+                        >
+                            Predict delivery risk
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </article>
+    </div>
+
+    <div class="col-xl-7">
+        {% if prediction_result %}
+            <article
+                class="card prediction-result-card
+                       border-0 shadow-sm mb-4"
+            >
+                <div class="card-body p-4 p-lg-5">
+                    <div
+                        class="d-flex flex-column flex-md-row
+                               justify-content-between
+                               align-items-md-start gap-4"
+                    >
+                        <div>
+                            <p class="dashboard-eyebrow mb-2">
+                                MODEL-PREDICTED ORDER RISK
+                            </p>
+
+                            <h2 class="h3 fw-bold mb-2">
+                                Predicted:
+                                {{
+                                    prediction_result
+                                    .predicted_status
+                                }}
+                            </h2>
+
+                            <p class="text-muted mb-3">
+                                Supplier:
+                                <strong>
+                                    {{
+                                        prediction_result
+                                        .supplier.name
+                                    }}
+                                </strong>
+                            </p>
+
+                            {{
+                                risk_badge(
+                                    prediction_result.risk_level
+                                )
+                            }}
+                        </div>
+
+                        <div class="probability-summary">
+                            <div class="small text-muted">
+                                Delay probability
+                            </div>
+
+                            <div class="probability-value">
+                                {{
+                                    "%.2f"|format(
+                                        prediction_result
+                                        .delay_probability_percent
+                                    )
+                                }}%
+                            </div>
+                        </div>
+                    </div>
+
+                    <div
+                        class="progress prediction-progress mt-4"
+                        role="progressbar"
+                        aria-label="Predicted delay probability"
+                        aria-valuenow="{{
+                            prediction_result
+                            .delay_probability_percent
+                        }}"
+                        aria-valuemin="0"
+                        aria-valuemax="100"
+                    >
+                        <div
+                            class="progress-bar
+                                   {% if
+                                       prediction_result.risk_level
+                                       == 'High'
+                                   %}
+                                       bg-danger
+                                   {% elif
+                                       prediction_result.risk_level
+                                       == 'Medium'
+                                   %}
+                                       bg-warning
+                                   {% else %}
+                                       bg-success
+                                   {% endif %}"
+                            style="width: {{
+                                prediction_result
+                                .delay_probability_percent
+                            }}%"
+                        ></div>
+                    </div>
+
+                    <div
+                        class="prediction-thresholds
+                               d-flex justify-content-between mt-2"
+                    >
+                        <span>Low: below 30%</span>
+                        <span>Medium: 30–59.99%</span>
+                        <span>High: 60%+</span>
+                    </div>
+                </div>
+            </article>
+
+            <section class="row g-4 mb-4">
+                <div class="col-lg-6">
+                    <article
+                        class="card dashboard-panel
+                               h-100 border-0 shadow-sm"
+                    >
+                        <div
+                            class="card-header
+                                   dashboard-panel-header"
+                        >
+                            <div>
+                                <h2 class="h5 fw-bold mb-1">
+                                    Major supporting reasons
+                                </h2>
+
+                                <p class="small text-muted mb-0">
+                                    Business-readable interpretation
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="card-body">
+                            <div class="prediction-reason-list">
+                                {% for reason in
+                                    prediction_result.reasons %}
+                                    <article
+                                        class="prediction-reason
+                                               reason-{{
+                                                   reason.kind
+                                               }}
+                                               reason-{{
+                                                   reason.severity
+                                               }}"
+                                    >
+                                        <h3 class="h6 fw-bold mb-1">
+                                            {{ reason.title }}
+                                        </h3>
+
+                                        <p class="small text-muted mb-0">
+                                            {{ reason.description }}
+                                        </p>
+                                    </article>
+                                {% endfor %}
+                            </div>
+
+                            <p class="small text-muted mt-3 mb-0">
+                                {{
+                                    prediction_result
+                                    .explanation_disclaimer
+                                }}
+                            </p>
+                        </div>
+                    </article>
+                </div>
+
+                <div class="col-lg-6">
+                    <article
+                        class="card recommendation-card
+                               h-100 border-0 shadow-sm"
+                    >
+                        <div class="card-body p-4">
+                            <p class="dashboard-eyebrow mb-2">
+                                PROCUREMENT RECOMMENDATION
+                            </p>
+
+                            <h2 class="h5 fw-bold mb-3">
+                                {{
+                                    prediction_result
+                                    .recommendation.summary
+                                }}
+                            </h2>
+
+                            <ul class="mb-0">
+                                {% for action in
+                                    prediction_result
+                                    .recommendation.actions %}
+                                    <li class="mb-2">
+                                        {{ action }}
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </article>
+                </div>
+            </section>
+
+            <article class="card border-0 shadow-sm">
+                <div class="card-header dashboard-panel-header">
+                    <div>
+                        <h2 class="h5 fw-bold mb-1">
+                            Supplier context used by the model
+                        </h2>
+
+                        <p class="small text-muted mb-0">
+                            Historical supplier risk is distinct
+                            from this order's predicted delay risk.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="card-body">
+                    <div class="row g-3">
+                        {% set supplier_metrics = [
+                            (
+                                "Historical supplier risk",
+                                prediction_result.supplier.risk_score
+                                ~ " — "
+                                ~ prediction_result
+                                .supplier.risk_category
+                            ),
+                            (
+                                "Historical delay rate",
+                                prediction_result
+                                .supplier.historical_delay_rate
+                                ~ "%"
+                            ),
+                            (
+                                "Defect rate",
+                                prediction_result
+                                .supplier.defect_rate
+                                ~ "%"
+                            ),
+                            (
+                                "Cancellation rate",
+                                prediction_result
+                                .supplier.cancellation_rate
+                                ~ "%"
+                            ),
+                            (
+                                "Average lead time",
+                                prediction_result
+                                .supplier.average_lead_days
+                                ~ " days"
+                            ),
+                            (
+                                "Lead-time variability",
+                                prediction_result
+                                .supplier.lead_time_variability
+                                ~ " days"
+                            )
+                        ] %}
+
+                        {% for label, value in supplier_metrics %}
+                            <div class="col-sm-6 col-lg-4">
+                                <div class="supplier-context-item">
+                                    <div class="small text-muted">
+                                        {{ label }}
+                                    </div>
+
+                                    <div class="fw-bold mt-1">
+                                        {{ value }}
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </article>
+        {% else %}
+            <article class="card prediction-empty-card border-0 shadow-sm">
+                <div class="card-body p-5 text-center">
+                    <div class="prediction-placeholder-icon">
+                        %
+                    </div>
+
+                    <h2 class="h4 fw-bold mt-3">
+                        Prediction results will appear here
+                    </h2>
+
+                    <p class="text-muted mb-0">
+                        Select a supplier, enter the proposed order
+                        details and submit the form.
+                    </p>
+                </div>
+            </article>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

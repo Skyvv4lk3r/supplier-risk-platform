@@ -26,6 +26,13 @@ from app.services.order_service import (
     get_orders,
 )
 
+from app.services.prediction_service import (
+    PredictionServiceError,
+    PredictionValidationError,
+    get_prediction_form_options,
+    predict_delivery_risk,
+)
+
 main_blueprint = Blueprint(
     "main",
     __name__,
@@ -294,6 +301,93 @@ def orders():
         order_error=order_error,
     )
 
+@main_blueprint.route(
+    "/predict",
+    methods=[
+        "GET",
+        "POST",
+    ],
+)
+def predict():
+    """
+    Display and process the delivery-risk prediction form.
+    """
+    form_values = {
+        "supplier_id": "",
+        "product_category": "",
+        "order_quantity": "",
+        "expected_lead_days": "",
+        "shipping_distance_km": "",
+        "priority": "",
+    }
+
+    validation_errors: dict[str, str] = {}
+    prediction_result = None
+    prediction_error: str | None = None
+
+    try:
+        form_options = get_prediction_form_options()
+
+    except SQLAlchemyError:
+        current_app.logger.exception(
+            "Prediction-form supplier query failed."
+        )
+
+        form_options = {
+            "suppliers": [],
+            "product_categories": [],
+            "priorities": [],
+        }
+
+        prediction_error = (
+            "Supplier information could not be loaded."
+        )
+
+    if request.method == "POST":
+        form_values = {
+            key: request.form.get(
+                key,
+                "",
+            ).strip()
+            for key in form_values
+        }
+
+        try:
+            prediction_result = predict_delivery_risk(
+                form_values
+            )
+
+        except PredictionValidationError as error:
+            validation_errors = error.errors
+
+        except PredictionServiceError:
+            current_app.logger.exception(
+                "Delivery-risk model prediction failed."
+            )
+
+            prediction_error = (
+                "The delivery-risk model is currently unavailable. "
+                "Please verify that model training completed successfully."
+            )
+
+        except SQLAlchemyError:
+            current_app.logger.exception(
+                "Prediction supplier lookup failed."
+            )
+
+            prediction_error = (
+                "The selected supplier could not be loaded."
+            )
+
+    return render_template(
+        "predict.html",
+        form_options=form_options,
+        form_values=form_values,
+        validation_errors=validation_errors,
+        prediction_result=prediction_result,
+        prediction_error=prediction_error,
+    )
+
 @main_blueprint.app_errorhandler(404)
 def page_not_found(error):
     """Render the custom HTTP 404 page."""
@@ -308,4 +402,20 @@ def page_not_found(error):
             error=error,
         ),
         404,
+    )
+
+@main_blueprint.app_errorhandler(500)
+def internal_server_error(error):
+    """Render the custom HTTP 500 page."""
+    current_app.logger.error(
+        "Internal server error while serving %s.",
+        request.path,
+    )
+
+    return (
+        render_template(
+            "500.html",
+            error=error,
+        ),
+        500,
     )
